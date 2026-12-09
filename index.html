@@ -37,7 +37,13 @@ details.inl summary{display:inline;color:var(--gold);cursor:pointer}
 .cell small{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:.8rem}
 .cell.x{z-index:2}.cell.x small{top:-18px;bottom:auto}
 .cf{--w:180px;position:relative;width:var(--w);aspect-ratio:3/5;margin:0 auto;border:2px solid var(--gold);border-radius:8px;background:var(--card);color:var(--cardink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--w)*.06);overflow:hidden;font-family:"Cormorant Garamond",Georgia,serif}
-.cf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cf img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.reading-summary{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:20px 0 28px}
+.reading-summary h2{text-align:center;margin:0 0 14px}
+.reading-summary h3{font:italic 500 1.45rem "Cormorant Garamond",Georgia,serif;color:var(--gold);margin:18px 0 4px}
+.reading-summary p{margin:.25em 0}
+.summary-note{color:var(--mute);font-size:.9rem;text-align:center;margin-top:16px!important}
+@media (max-width:600px){.item .cf{--w:220px}.strip.pp .cf{--w:150px}.strip.cc .cf{--w:58px}}
 .cf .n{font-weight:600;font-size:calc(var(--w)*.1)}
 .cf .g{font-size:calc(var(--w)*.28);line-height:1}
 .cf .t{font-weight:600;font-size:calc(var(--w)*.095);line-height:1.15;text-align:center}
@@ -108,6 +114,27 @@ dk.onchange=sp.onchange=info;info();
 function face(c,did,rev,cross){
  const deg=(rev?180:0)+(cross?90:0);
  return `<div class="cf" role="img" aria-label="${esc(c.n)}${rev?", reversed":""}" style="aspect-ratio:${c.ar||.6};transform:rotate(${deg}deg)"><img src="img/${did}/${c.id}.jpg" alt="" onerror="this.remove()"><span class="n">${esc(c.no)}</span><span class="g">${glyph(c)}</span><span class="t">${esc(c.n)}</span></div>`}
+function readingSummary(picks,spreadName){
+ const all=picks.map(p=>(p.rev?p.c.r:p.c.u)+" "+p.c.k).join(" ").toLowerCase();
+ const score=words=>words.reduce((n,w)=>n+(all.includes(w)?1:0),0);
+ const tone=score(["hope","healing","joy","success","growth","abundance","love","renewal","completion"])>=score(["loss","fear","confusion","conflict","collapse","grief","blocked","imbalance"]) ? "supportive" : "challenging";
+ const make=(words,fallback)=>{
+  const hits=picks.filter(p=>words.some(w=>(p.rev?p.c.r:p.c.u+" "+p.c.k).toLowerCase().includes(w)));
+  if(!hits.length)return fallback;
+  const p=hits[0],meaning=p.rev?p.c.r:p.c.u;
+  return "This area is highlighted by "+p.c.n+(p.rev?" reversed":"")+". "+meaning;
+ };
+ return {
+  overall:(spreadName==="Past, Present, Future"
+   ?"The cards show a movement through what has shaped the situation, what is active now, and where the current energy is heading. "
+   :"The cards describe the heart of the matter, the forces around it, and the direction the situation is likely to take. ")
+   +"Overall, the reading has a "+tone+" tone, with the strongest themes coming from "+picks.map(p=>p.c.n).slice(0,3).join(", ")+".",
+  general:make(["change","truth","choice","balance","growth","cycle","healing","wisdom","clarity"],"The general message asks you to notice the patterns repeated across the cards rather than treating any one card as the whole answer."),
+  love:make(["love","relationship","partnership","romance","union","emotion","heart","family","attraction"],"Love is not the strongest theme in this particular draw. Consider how the overall message applies to emotional connection, intimacy, and boundaries."),
+  money:make(["money","resource","material","abundance","wealth","financial","possession","value"],"Money is not the strongest theme in this particular draw. Consider the cards' guidance around resources, value, stability, and practical choices."),
+  career:make(["work","career","purpose","vocation","leadership","skill","service","responsibility","achievement"],"Career is not the strongest theme in this particular draw. Consider how the cards speak to direction, responsibility, skills, and purpose.")
+ };
+}
 function show(){
  const did=dk.value,deck=D[did],s=SP[sp.value],useRev=$("rev").checked;
  const picks=shuffle(deck.cards.slice()).slice(0,s.pos.length).map(c=>({c,rev:useRev&&rnd(2)===1}));
@@ -115,11 +142,20 @@ function show(){
   return `<a class="cell${x?" x":""}" ${st} href="#c${i}" aria-label="${esc(s.pos[i][0])}: ${esc(p.c.n)}">${face(p.c,did,p.rev,x)}<small>${i+1}</small></a>`}).join("");
  const items=picks.map((p,i)=>{const c=p.c;
   return `<article class="item" id="c${i}"><h3>${esc(c.n)}</h3><p class="pos">Position ${i+1} · ${esc(s.pos[i][0])}${p.rev?" · Reversed":""}${c.ln?"<br>"+esc(c.ln):""}</p>${face(c,did,p.rev,false)}<p>${esc(s.pos[i][1])}</p><p><b>Meaning:</b> Keywords: ${esc(c.k)}</p><p><b>${p.rev?"Reversed":"Upright"}:</b> ${esc(p.rev?c.r:c.u)}</p>${p.rev?`<details><summary>See the upright meaning</summary><p>${esc(c.u)}</p></details>`:""}<a class="up" href="#top">Return to top</a></article>`}).join("");
+ const summary=readingSummary(picks,s.name);
  $("result").innerHTML=`<h1>Free Tarot Reading: Results</h1>
  <p class="sel">Selected deck: <b>${esc(deck.name)}</b> <details class="inl"><summary>(about this deck)</summary><p class="about">${esc(deck.blurb)}</p></details></p>
  <p class="sel">Selected layout: <b>${esc(s.name)}</b></p>
  <p class="center"><button class="btn" id="chg">Select a different deck or layout</button></p>
  <div class="panel"><h2>Your Tarot Reading</h2><div class="strip ${s.grid?"cc":"pp"}">${strip}</div></div>
+ <section class="reading-summary" aria-label="Reading summary">
+  <h2>Reading Overview</h2><p>${esc(summary.overall)}</p>
+  <h3>General</h3><p>${esc(summary.general)}</p>
+  <h3>Love</h3><p>${esc(summary.love)}</p>
+  <h3>Money</h3><p>${esc(summary.money)}</p>
+  <h3>Career</h3><p>${esc(summary.career)}</p>
+  <p class="summary-note">This summary is based on the cards drawn and their upright or reversed meanings.</p>
+ </section>
  <h2 class="hd">About the Cards in Your Reading</h2>${items}
  <p class="center"><button class="btn" id="again">Draw again with the same settings</button></p>`;
  $("setup").hidden=true;$("result").hidden=false;scrollTo(0,0);
