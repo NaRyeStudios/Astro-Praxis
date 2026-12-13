@@ -9,19 +9,15 @@
 <body>
 <main class="page">
   <header class="brand">
-    <div>
-      <p class="eyebrow">NaRye Studios</p>
-      <h1>Iyo</h1>
-      <p class="subtitle">Vision Board</p>
+    <div><p class="eyebrow">NaRye Studios</p><h1>Iyo</h1><p class="subtitle">Vision Board</p></div>
+    <div class="header-actions">
+      <button id="add-note" class="primary" type="button">+ Add idea</button>
+      <div class="brand-mark" aria-label="NaRye Studios">N+S</div>
     </div>
-    <div class="brand-mark" aria-label="NaRye Studios">N+S</div>
   </header>
 
   <section class="board main-board" aria-labelledby="main-title">
-    <div class="board-title">
-      <h2 id="main-title">Main Vision</h2>
-      <span>12-Month Focus</span>
-    </div>
+    <div class="board-title"><h2 id="main-title">Main Vision</h2><span>12-Month Focus</span></div>
     <div class="sticky-area" id="main-sticky-area"></div>
   </section>
 
@@ -30,6 +26,18 @@
     <article class="board sub-board"><div class="board-title"><h2>Extracurricular</h2></div><div class="sticky-area" id="extra-sticky-area"></div></article>
     <article class="board sub-board"><div class="board-title"><h2>Year Plus</h2></div><div class="sticky-area" id="yearplus-sticky-area"></div></article>
   </section>
+
+  <dialog id="note-dialog">
+    <form method="dialog" id="note-form">
+      <div class="dialog-head"><h2 id="dialog-title">Add idea</h2><button class="icon-btn" value="cancel" aria-label="Close">×</button></div>
+      <label>Idea<input id="note-text" required maxlength="120" placeholder="What do you want to work on?"></label>
+      <label>Board<select id="note-board"><option value="main">Main Vision</option><option value="projects">Projects</option><option value="extra">Extracurricular</option><option value="yearplus">Year Plus</option></select></label>
+      <label>Priority<select id="note-priority"><option value="priority-high">High</option><option value="priority-medium">Medium</option><option value="priority-long">Longer-term</option><option value="priority-complete">Complete</option></select></label>
+      <label>Timeframe<select id="note-time"><option>0–3 months</option><option>0–6 months</option><option>0–12 months</option><option>1+ year</option><option>Custom</option></select></label>
+      <label>Started<input id="note-started" type="date"></label>
+      <div class="dialog-actions"><button value="cancel" type="button" id="cancel-note">Cancel</button><button class="primary" id="save-note" value="default">Save idea</button></div>
+    </form>
+  </dialog>
 </main>
 <script src="app.js"></script>
 </body>
